@@ -1,0 +1,360 @@
+/* =========================================================
+   Portfólio de Bruno Gabriel
+   "Um universo, várias salas": base comum em preto e branco ,
+   e cada seção com uma cor de destaque e um motivo próprio.
+   Para trocar uma cor: mude só as variáveis abaixo.
+   ========================================================= */
+:root {
+  --fundo: #0b0b0e;        /* quase preto (base de todas as seções) */
+  --fundo-2: #141419;      /* cartões */
+  --linha: #2a2a33;        /* linhas finas */
+  --texto: #f2efe9;        /* branco-gelo */
+  --texto-2: #a5a3ad;      /* texto secundário */
+  --roxo: #3b00db;         /* roxo da Bru (original) */
+  --roxo-claro: #8c5fff;   /* roxo da Bru para usar no escuro */
+  --vermelho: #db0030;     /* vermelho do negativo da Bru */
+  --destaque: var(--roxo-claro); /* cada seção troca esta cor */
+  --titulo: "Inter Tight", "Segoe UI", system-ui, Arial, sans-serif;
+  --mono: "Space Mono", ui-monospace, Consolas, monospace;
+  --largura: 1180px;
+  --raio: 4px;
+}
+
+/* VERSÃO CLARA: o botão ◐ do menu liga html[data-tema="claro"] (anima.js guarda a escolha) */
+html[data-tema="claro"] {
+  --fundo: #f4f1ea;        /* papel */
+  --fundo-2: #ffffff;
+  --linha: #d9d4ca;
+  --texto: #111114;
+  --texto-2: #55525c;
+  --roxo-claro: #3b00db;   /* no claro, o roxo original já tem contraste */
+  --menu-fundo: rgba(244,241,234,.88);
+  --preto-video: #1a1a1f;
+}
+
+/* Cor de destaque de cada "sala" */
+#audiovisual { --destaque: #ff2b4a; }   /* vermelho do REC */
+#fotografia  { --destaque: #ffc94d; }   /* âmbar de laboratório (sombra âmbar da Bru) */
+#animacao    { --destaque: #ff4d2e; }   /* laranja-vermelho, tríade do roxo */
+#games       { --destaque: #3ed6c6; }   /* ciano de HUD */
+#design      { --destaque: var(--roxo-claro); }
+#sobre, #contato { --destaque: var(--roxo-claro); }
+/* No claro, as mesmas cores um tom mais escuro (para ler bem no papel) */
+html[data-tema="claro"] #audiovisual { --destaque: #d4002a; }
+html[data-tema="claro"] #fotografia  { --destaque: #b87800; }
+html[data-tema="claro"] #animacao    { --destaque: #e03a12; }
+html[data-tema="claro"] #games       { --destaque: #0a8f82; }
+
+/* Animação: a cor da sala fica "em ação", passeando entre laranja, vermelho, roxo e âmbar */
+@property --destaque { syntax: "<color>"; inherits: true; initial-value: #8c5fff; }
+#animacao { animation: cor-viva 7s ease-in-out infinite; }
+@keyframes cor-viva {
+  0%, 100% { --destaque: #ff4d2e; }
+  25% { --destaque: #ff2b8a; }
+  50% { --destaque: #8c5fff; }
+  75% { --destaque: #ffb02e; }
+}
+html[data-tema="claro"] #animacao { animation-name: cor-viva-claro; }
+@keyframes cor-viva-claro {
+  0%, 100% { --destaque: #e03a12; }
+  25% { --destaque: #d4006a; }
+  50% { --destaque: #3b00db; }
+  75% { --destaque: #c27400; }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--fundo); color: var(--texto);
+  font-family: var(--titulo); font-size: 18px; line-height: 1.6;
+}
+img { max-width: 100%; display: block; }
+a { color: var(--destaque); }
+.container { width: min(var(--largura), 92%); margin: 0 auto; }
+
+/* ---------- Menu ---------- */
+.menu { position: sticky; top: 0; z-index: 10; background: var(--menu-fundo, rgba(11,11,14,.88)); backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha); }
+.menu .container { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+.menu .marca { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--texto); text-decoration: none; letter-spacing: -.3px; font-size: 19px; }
+.menu .marca img { height: 30px; width: auto; transition: transform .4s cubic-bezier(.3,1.6,.5,1); }
+.menu .marca:hover img { transform: rotate(-8deg) scale(1.08); }
+.menu .marca .nome b { color: var(--roxo-claro); font-weight: 800; }  /* nome num bloco só: o gap do flex não soma ao espaço */
+.menu nav a { color: var(--texto-2); text-decoration: none; margin-left: 22px; font-size: 13px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; position: relative; }
+.menu nav a::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 100%; height: 2px; background: var(--roxo-claro); transform: scaleX(0); transform-origin: left; transition: transform .3s; }
+.menu nav a:hover { color: var(--texto); }
+.menu nav a:hover::after, .menu nav a.ativo::after { transform: scaleX(1); }
+.menu nav a.ativo { color: var(--texto); }
+.menu .lado { display: flex; align-items: center; }
+.tema { margin-left: 22px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--linha); background: none; color: var(--texto);
+  font-size: 17px; cursor: pointer; transition: transform .5s cubic-bezier(.3,1.6,.5,1), border-color .3s; }
+.tema:hover { transform: rotate(180deg); border-color: var(--roxo-claro); }
+body, .menu, .cartao, .etapa, .numero { transition: background-color .4s, color .4s, border-color .4s, transform .35s; }
+
+/* ---------- Topo ---------- */
+.hero { padding: 120px 0 70px; position: relative; overflow: hidden; }
+.hero .rotulo { font-family: var(--mono); color: var(--roxo-claro); letter-spacing: 3px; text-transform: uppercase; font-size: 13px; }
+.hero h1 { font-size: clamp(48px, 9vw, 120px); line-height: .95; letter-spacing: -3px; font-weight: 800; margin: 18px 0 26px;
+  text-shadow: 6px 6px 0 var(--roxo); }  /* mesma sombra deslocada da Bru */
+.hero p { color: var(--texto-2); max-width: 640px; font-size: 20px; }
+.hero .bru-fundo { position: absolute; right: -40px; bottom: -30px; width: min(46vw, 560px); opacity: .10; pointer-events: none; }
+
+/* Faixa corrida (marquee) */
+.faixa { border-top: 1px solid var(--linha); border-bottom: 1px solid var(--linha); overflow: hidden; white-space: nowrap; padding: 14px 0; }
+.faixa div { display: inline-block; animation: correr 38s linear infinite; font-family: var(--mono); font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--texto-2); }
+.faixa b { color: var(--roxo-claro); font-weight: 400; margin: 0 18px; }
+@keyframes correr { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Botões */
+.botoes { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.botao { display: inline-block; padding: 11px 22px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 15px;
+  border: 1.5px solid var(--texto); color: var(--texto); transition: background .25s, color .25s; }
+.botao:hover, .botao.cheio { background: var(--texto); color: var(--fundo); }
+.botao.cheio:hover { background: var(--destaque); border-color: var(--destaque); }
+
+/* ---------- Seções ---------- */
+section { padding: 100px 0; border-top: 1px solid var(--linha); position: relative;
+  /* cada sala ganha um fundo tingido com a própria cor (6% no escuro, 7% no claro) */
+  background-color: color-mix(in srgb, var(--destaque) var(--tinta, 6%), var(--fundo)); }
+html[data-tema="claro"] section { --tinta: 7%; }
+#sobre { --tinta: 3%; }   /* Sobre e Contato mais neutros, para alternar com o Design (roxo) */
+#contato { --tinta: 8%; }
+.titulo-secao { font-size: clamp(44px, 7vw, 92px); line-height: .95; letter-spacing: -2.5px; font-weight: 800; margin-bottom: 18px; }
+.titulo-secao span { color: var(--destaque); }
+.sub { color: var(--texto-2); margin-bottom: 44px; max-width: 720px; }
+h3.bloco { margin: 72px 0 10px; font-size: 26px; letter-spacing: -.5px; display: flex; align-items: center; gap: 12px; }
+h3.bloco::before { content: ""; width: 28px; height: 2px; background: var(--destaque); }
+
+/* Grade de cartões */
+.grade { display: grid; gap: 28px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.cartao { background: var(--fundo-2); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; transition: transform .35s, border-color .35s; }
+.cartao:hover { transform: translateY(-4px); border-color: var(--destaque); }
+.cartao .corpo { padding: 18px 20px 22px; }
+.cartao h3 { font-size: 22px; letter-spacing: -.4px; margin-bottom: 4px; }
+.cartao .meta { color: var(--destaque); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; }
+.cartao p { color: var(--texto-2); font-size: 16px; }
+.cartao img.capa { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; transition: transform .6s; }
+.cartao:hover img.capa { transform: scale(1.04); }
+.cartao video.capa { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; display: block; background: #000; }
+
+.frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: #000; }
+.frames img { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; filter: grayscale(.6); transition: filter .4s; }
+.cartao:hover .frames img { filter: none; }
+.frames.duas { grid-template-columns: 1fr 1fr; }
+
+.video { position: relative; aspect-ratio: 16 / 9; background: #000; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+.em-breve { aspect-ratio: 16 / 10; display: grid; place-items: center; text-align: center; font-family: var(--mono); font-size: 13px;
+  background: repeating-linear-gradient(45deg, #16161c, #16161c 12px, #1b1b22 12px, #1b1b22 24px); color: var(--texto-2); padding: 10px; }
+
+.antes-depois { display: grid; gap: 18px; }
+.antes-depois img { border-radius: var(--raio); border: 1px solid var(--linha); width: 100%; }
+
+/* ---------- SALA: Audiovisual (cinema) ---------- */
+/* Selo "REC": só a bolinha pisca, devagar (acende e apaga suave em 2,4 s) */
+#audiovisual .rec { display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 13px; letter-spacing: 3px; color: var(--destaque); margin: 0 0 14px; }
+#audiovisual .rec i { width: 9px; height: 9px; border-radius: 50%; background: var(--destaque); animation: piscar 2.4s ease-in-out infinite; }
+@keyframes piscar { 50% { opacity: .15; } }
+#audiovisual .cartao .meta[data-tc]::before { content: "TC " attr(data-tc) " · "; color: var(--texto-2); }  /* duração real do filme, no estilo timecode */
+#audiovisual .cartao { border-top: 3px solid #000; }
+#audiovisual .cartao:hover { border-top-color: var(--destaque); }
+
+/* ---------- SALA: Fotografia (folha de contato) ---------- */
+.galeria { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); counter-reset: neg; }
+.galeria figure { position: relative; overflow: hidden; border-radius: 2px; background: #000; }
+.galeria img { aspect-ratio: 3 / 2; object-fit: cover; width: 100%; transition: transform .5s, filter .5s; }
+.galeria figure:hover img { transform: scale(1.04); }
+.galeria figcaption { position: absolute; left: 8px; bottom: 8px; font-size: 12px; font-family: var(--mono); padding: 2px 8px; background: rgba(11,11,14,.85); color: var(--texto); }
+#fotografia .galeria figure { padding: 8px 8px 26px; background: #f2efe9; }       /* moldura de contato */
+#fotografia .galeria figure::after { counter-increment: neg; content: counter(neg, decimal-leading-zero) "A  ▸"; position: absolute; right: 10px; bottom: 6px; font-family: var(--mono); font-size: 11px; color: #c25a00; }
+#fotografia .galeria figcaption { left: 8px; bottom: 4px; background: none; color: #222; padding: 0; }
+#fotografia .galeria img { filter: grayscale(.25) contrast(1.02); }
+#fotografia .galeria figure:hover img { filter: none; }
+
+/* Peças de design (banners, e-mails): peça inteira */
+.galeria.pecas { align-items: start; }
+.galeria.pecas img { aspect-ratio: auto; object-fit: contain; }
+.galeria.pecas figure:hover img { transform: none; }
+
+/* Campanha (Casa da Robótica): mosaico com a peça-chave em destaque */
+.campanha { display: grid; gap: 14px; grid-template-columns: repeat(6, 1fr); align-items: start; }
+.campanha figure { position: relative; overflow: hidden; border-radius: var(--raio); border: 1px solid var(--linha); background: var(--fundo-2); }
+.campanha img { width: 100%; transition: transform .6s; }
+.campanha figure:hover img { transform: scale(1.025); }
+.campanha figcaption { position: absolute; left: 10px; bottom: 10px; font-family: var(--mono); font-size: 12px; padding: 3px 10px; background: rgba(11,11,14,.85); color: #f2efe9; border-radius: 2px; }
+.campanha figcaption b { color: var(--destaque); font-weight: 400; }
+.campanha .chave { grid-column: 1 / -1; box-shadow: 8px 8px 0 var(--roxo); }  /* sombra da Bru marca a peça principal */
+.campanha .web { grid-column: span 4; }
+.campanha .mobile { grid-column: span 2; }
+.campanha .alta { grid-column: span 2; }
+/* E-mails inteiros: o quadro abre no corpo do e-mail e rola até o fim ao passar o mouse */
+.campanha .email img { aspect-ratio: 700 / 1120; object-fit: cover; object-position: 50% 30%; transition: object-position 8s ease-in-out; }
+.campanha .email:hover img { object-position: 50% 100%; transform: none; }
+.campanha .email figcaption::after { content: " · ↕"; color: var(--destaque); }
+/* Celular (sem mouse): rola sozinho, devagar, para cima e para baixo */
+@media (hover: none) {
+  .campanha .email img { animation: rolar-email 18s ease-in-out infinite alternate; }
+  @keyframes rolar-email { from { object-position: 50% 12%; } to { object-position: 50% 100%; } }
+}
+@media (max-width: 860px) {
+  .campanha { grid-template-columns: 1fr 1fr; }
+  .campanha .chave, .campanha .web { grid-column: 1 / -1; }
+  .campanha .mobile { grid-column: 1 / -1; }
+  .campanha .alta { grid-column: span 1; }
+}
+
+/* ---------- SALA: Animação (elástico) ---------- */
+#animacao .cartao { transition: transform .45s cubic-bezier(.3,1.7,.5,1), border-color .3s; }
+#animacao .cartao:hover { transform: translateY(-8px) rotate(-1deg); }
+
+/* ---------- SALA: Games e 3D (HUD) ---------- */
+#games { background-image: linear-gradient(rgba(62,214,198,.045) 1px, transparent 1px); background-size: 100% 4px; }  /* scanlines sobre o fundo tingido */
+.destaque { display: grid; gap: 28px; grid-template-columns: 1.3fr 1fr; align-items: center; margin-bottom: 48px; }
+.destaque img { border-radius: var(--raio); border: 1px solid var(--linha); }
+.numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.numero { background: var(--fundo-2); border: 1px solid var(--linha); border-radius: var(--raio); padding: 14px; text-align: center; }
+.numero strong { display: block; font-size: 32px; font-family: var(--mono); color: var(--destaque); }
+.numero span { font-size: 13px; color: var(--texto-2); }
+.etapas { display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); counter-reset: etapa; }
+.etapa { background: var(--fundo-2); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; transition: border-color .3s; }
+.etapa:hover { border-color: var(--destaque); }
+.etapa img { aspect-ratio: 4 / 3; object-fit: cover; width: 100%; background: #07070a; }
+.etapa img.inteira { object-fit: contain; background: #131317; }  /* GIF largo: mostra inteiro, sem cortar o tiro */
+.etapa .corpo { padding: 14px 16px 18px; }
+.etapa h4 { font-size: 18px; }
+.etapa h4::before { counter-increment: etapa; content: "[" counter(etapa, decimal-leading-zero) "] "; font-family: var(--mono); color: var(--destaque); }
+.etapa p { color: var(--texto-2); font-size: 15px; }
+
+/* ---------- SALA: Design (sombra da Bru + cores do Retrato Tipográfico) ---------- */
+#design .titulo-secao { text-shadow: 5px 5px 0 var(--roxo); }
+.tipo-legenda, .tipo-linha { display: grid; grid-template-columns: 120px 1.6fr 1fr 0.7fr; gap: 14px; align-items: center; }
+.tipo-legenda { color: var(--texto-2); font-size: 13px; font-family: var(--mono); margin-bottom: 8px; }
+.tipo-legenda span:first-child { grid-column: 2; }
+.tipo-linha { margin-bottom: 18px; padding-left: 14px; border-left: 4px solid var(--cap, var(--destaque)); }
+/* (a legenda também é um div, por isso Amor é o 2º) */
+.tipo-legenda + .tipo-linha { --cap: #8c5fff; }                          /* Amor: roxo */
+.tipo-legenda + .tipo-linha + .tipo-linha { --cap: #e5322d; }            /* Apego: vermelho */
+.tipo-legenda + .tipo-linha + .tipo-linha + .tipo-linha { --cap: #2f7bff; }   /* Fôlego: azul */
+.tipo-legenda + .tipo-linha + .tipo-linha + .tipo-linha + .tipo-linha { --cap: #ffd23f; } /* Término: amarelo */
+.tipo-linha h4 { font-size: 22px; color: var(--cap); }
+.tipo-linha img { width: 100%; border-radius: 2px; border: 1px solid var(--linha); }
+
+/* ---------- Sobre / Contato ---------- */
+.sobre { display: grid; gap: 40px; grid-template-columns: 1fr 1.6fr; align-items: start; }
+.foto { aspect-ratio: 1; overflow: hidden; max-width: 320px; border-radius: 2px; box-shadow: 10px 10px 0 var(--roxo); }
+.etiquetas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.etiquetas span { border: 1px solid var(--linha); padding: 4px 12px; border-radius: 999px; font-size: 13px; font-family: var(--mono); color: var(--texto-2); }
+
+footer { padding: 56px 0 40px; border-top: 1px solid var(--linha); color: var(--texto-2); font-size: 13px; font-family: var(--mono); text-align: center; }
+footer img { width: 220px; margin: 0 auto 18px; opacity: .9; }
+
+/* ---------- Entrada ao rolar (o anima.js liga a classe .visivel) ---------- */
+.revelar { opacity: 0; transform: translateY(28px); transition: opacity .8s ease, transform .8s ease; }
+.revelar.visivel { opacity: 1; transform: none; }
+
+/* ---------- Movimento ---------- */
+/* Topo: o título sobe linha a linha e a sombra roxa "descola" do texto */
+.hero h1 { animation: subir 1s cubic-bezier(.2,.8,.2,1) both, descolar 1.2s .5s cubic-bezier(.3,1.6,.5,1) both; }
+.hero .rotulo { animation: subir .8s both; }
+.hero p { animation: subir 1s .25s both; }
+.hero .botoes { animation: subir 1s .4s both; }
+@keyframes subir { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: none; } }
+@keyframes descolar { from { text-shadow: 0 0 0 var(--roxo); } to { text-shadow: 6px 6px 0 var(--roxo); } }
+/* Letra da Bru no fundo: flutua devagar (o anima.js soma um leve paralaxe ao rolar) */
+.hero .bru-fundo { animation: flutuar 9s ease-in-out infinite; }
+@keyframes flutuar { 50% { translate: 0 -18px; rotate: -2deg; } }
+/* Cabeça da Bru no menu: balança de vez em quando */
+.menu .marca img { animation: balancar 6s ease-in-out infinite; transform-origin: 50% 80%; }
+@keyframes balancar { 0%, 88%, 100% { rotate: 0deg; } 92% { rotate: -9deg; } 96% { rotate: 6deg; } }
+/* Títulos das seções: a parte colorida entra deslizando */
+.titulo-secao span { display: inline-block; transition: transform .9s .2s cubic-bezier(.3,1.5,.5,1), opacity .9s .2s; }
+.titulo-secao.revelar span { transform: translateX(40px); opacity: 0; }
+.titulo-secao.revelar.visivel span { transform: none; opacity: 1; }
+/* Botões: deslocam com a sombra da Bru ao passar o mouse */
+.botao { transition: background .25s, color .25s, transform .25s, box-shadow .25s; }
+.botao:hover { transform: translate(-3px,-3px); box-shadow: 3px 3px 0 var(--roxo); }
+
+/* ---------- Pop-up de imagens e vídeos (o anima.js cria a .caixa) ---------- */
+.galeria img, .campanha img, .frames img, .etapa img, .destaque img, .tipo-linha img, .antes-depois img, .cartao .capa { cursor: zoom-in; }
+body.sem-rolagem { overflow: hidden; }
+.caixa { position: fixed; inset: 0; z-index: 100; background: rgba(6,6,8,.94); display: grid; grid-template-columns: 64px 1fr 64px; grid-template-rows: 1fr auto;
+  align-items: center; padding: 24px 12px 14px; opacity: 0; transition: opacity .25s; }
+.caixa.aberta { opacity: 1; }
+.caixa[hidden] { display: none; }
+.caixa-palco { grid-column: 2; grid-row: 1; height: calc(100vh - 90px); display: grid; place-items: center; overflow: hidden; }
+.caixa-palco img, .caixa-palco video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 2px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  animation: caixa-entrar .35s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes caixa-entrar { from { transform: scale(.94); opacity: 0; } }
+.caixa-palco.longa { overflow-y: auto; place-items: start center; }       /* e-mails e stories: rolar */
+.caixa-palco.longa img { max-height: none; width: min(720px, 100%); }
+.caixa-video { width: min(1200px, 100%); aspect-ratio: 16 / 9; max-height: 100%; }
+.caixa-video iframe { width: 100%; height: 100%; border: 0; }
+.caixa-legenda { grid-column: 1 / -1; text-align: center; color: #cfcbd6; font-family: var(--mono); font-size: 13px; padding-top: 10px; }
+.caixa-fechar { position: absolute; top: 12px; right: 16px; z-index: 2; background: none; border: 0; color: #fff; font-size: 40px; line-height: 1; cursor: pointer; }
+.caixa-seta { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #fff; width: 48px; height: 48px; border-radius: 50%;
+  font-size: 28px; line-height: 1; cursor: pointer; justify-self: center; transition: background .2s, transform .2s; }
+.caixa-seta:hover { background: var(--roxo); transform: scale(1.08); }
+.caixa-seta.ant { grid-column: 1; grid-row: 1; }
+.caixa-seta.prox { grid-column: 3; grid-row: 1; }
+.caixa-fechar:focus-visible, .caixa-seta:focus-visible { outline: 2px solid var(--roxo-claro); outline-offset: 3px; }
+/* botão de ampliar sobre os vídeos embutidos (no alto, ao centro: os cantos têm os botões do Vimeo/YouTube) */
+.video .ampliar { position: absolute; top: 10px; left: 50%; translate: -50% 0; z-index: 2; font-family: var(--mono); font-size: 12px; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(11,11,14,.75); color: #fff; cursor: pointer; opacity: .85; transition: opacity .2s, background .2s; }
+.video .ampliar:hover { opacity: 1; background: var(--destaque); }
+@media (max-width: 860px) {
+  .caixa { grid-template-columns: 40px 1fr 40px; padding: 48px 4px 10px; }
+  .caixa-seta { width: 36px; height: 36px; font-size: 22px; }
+}
+
+/* ---------- Ajustes da versão clara ---------- */
+html[data-tema="claro"] .frames,
+html[data-tema="claro"] .video { background: var(--preto-video); }
+html[data-tema="claro"] .em-breve { background: repeating-linear-gradient(45deg, #ece8df, #ece8df 12px, #e4dfd4 12px, #e4dfd4 24px); }
+html[data-tema="claro"] .galeria figcaption { background: rgba(255,255,255,.9); }
+html[data-tema="claro"] #fotografia .galeria figure { background: #fff; box-shadow: 0 1px 0 var(--linha), 0 8px 22px rgba(0,0,0,.08); }
+html[data-tema="claro"] .hero .bru-fundo { opacity: .14; }
+/* Design no claro: texto e sombra eram o mesmo roxo e viravam um borrão; a sombra passa a lilás */
+html[data-tema="claro"] #design .titulo-secao { text-shadow: 5px 5px 0 #c4b2ff; }
+html[data-tema="claro"] .cartao:hover { box-shadow: 0 14px 30px rgba(0,0,0,.08); }
+html[data-tema="claro"] #audiovisual .cartao { border-top-color: var(--texto); }
+html[data-tema="claro"] #audiovisual .cartao:hover { border-top-color: var(--destaque); }
+
+/* Quem pede "menos movimento" no sistema não vê animação */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  #audiovisual .rec i { animation: piscar 2.4s ease-in-out infinite !important; }
+  .etapa .alterna img + img { animation: revezar 8s ease-in-out infinite !important; }  /* troca lenta, sem movimento */  /* piscar suave do REC fica mesmo com "reduzir movimento" */
+  .revelar { opacity: 1; transform: none; }
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 860px) {
+  /* Menu no celular: os links viram uma segunda linha que desliza para o lado */
+  .menu .container { flex-wrap: wrap; height: auto; padding-top: 10px; }
+  .menu .lado { display: contents; }
+  .menu nav { order: 3; width: 100%; overflow-x: auto; white-space: nowrap; padding: 10px 0 12px; scrollbar-width: none; }
+  .menu nav::-webkit-scrollbar { display: none; }
+  .menu nav a { margin: 0 18px 0 0; }
+  html { scroll-padding-top: 100px; }
+  .destaque, .sobre { grid-template-columns: 1fr; }
+  .hero { padding: 80px 0 50px; }
+  .hero h1 { letter-spacing: -1.5px; text-shadow: 4px 4px 0 var(--roxo); animation: subir 1s cubic-bezier(.2,.8,.2,1) both; }
+  section { padding: 70px 0; }
+  .tipo-legenda { display: none; }
+  .tipo-linha { grid-template-columns: 1fr 1fr 1fr; }
+  .tipo-linha h4 { grid-column: 1 / -1; }
+}
+
+/* Proteção leve: sem arrastar imagens e sem o menu "salvar" do toque longo no celular */
+img, video { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
+/* "Ampliar" aparece só com o mouse sobre o vídeo (não briga com o título do YouTube/Vimeo); no celular fica sempre visível */
+.video .ampliar { opacity: 0; }
+.video:hover .ampliar, .video .ampliar:focus-visible { opacity: .9; }
+@media (hover: none) { .video .ampliar { opacity: .85; } }
+/* Etapa "Vistas e blueprint": as duas imagens se revezam (vistas → blueprint) a cada ~4 s; clicar abre as duas no pop-up */
+.etapa .alterna { position: relative; display: grid; }
+.etapa .alterna img { grid-area: 1 / 1; }
+.etapa .alterna img + img { animation: revezar 8s ease-in-out infinite; }
+@keyframes revezar { 0%, 40% { opacity: 0; } 50%, 90% { opacity: 1; } 100% { opacity: 0; } }
+/* Nota pequena abaixo de um bloco (ex.: peças feitas para uma empresa) */
+.nota { margin: 14px 0 0; font-family: var(--mono); font-size: 12px; letter-spacing: .3px; color: var(--texto-2); }
